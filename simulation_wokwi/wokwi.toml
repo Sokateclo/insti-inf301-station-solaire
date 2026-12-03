@@ -1,0 +1,8 @@
+[wokwi]
+version = 1
+firmware = "../firmware/station_solaire/build/station_solaire.ino.bin"
+elf = "../firmware/station_solaire/build/station_solaire.ino.elf"
+
+[[net.forward]]
+from = "localhost:8180"
+to = "target:80"

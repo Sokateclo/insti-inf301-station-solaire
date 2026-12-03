@@ -1,4 +1,6 @@
 #pragma once
+
+#define MODE_SIMULATION_WOKWI true
 #include <Arduino.h>
 
 // Réseau hybride : point d’accès local et connexion station.
@@ -26,5 +28,9 @@ static constexpr float V_SEUIL_BAS = 11.50f;
 static constexpr float V_SEUIL_REPRISE = 12.40f;
 static constexpr float V_SEUIL_HAUT = 15.00f;
 static constexpr float V_SEUIL_CHARGE = 13.20f;
-// Inverser à false si le module relais est actif à HIGH.
-static constexpr bool RELAY_ACTIVE_LOW = true;
+// Passer MODE_SIMULATION_WOKWI à false avant le téléversement sur l’ESP32 réel.
+#if MODE_SIMULATION_WOKWI
+static constexpr bool RELAY_ACTIVE_LOW = false;  // Relais virtuel Wokwi actif à HIGH.
+#else
+static constexpr bool RELAY_ACTIVE_LOW = true;   // Module relais physique 5 V optocouplé.
+#endif

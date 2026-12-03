@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251e">
+  <title>Supervision solaire — INSTI-Lokossa</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true"><span>☼</span></div>
+      <div class="heading">
+        <p class="eyebrow">UE INF301 <span>·</span> LOT 3</p>
+        <h1>Station de Supervision Solaire <span class="institution">— INSTI-Lokossa (INF301)</span></h1>
+      </div>
+      <div class="connection" id="connection" data-connected="false" role="status" aria-live="polite">
+        <span class="connection-dot"></span><span id="connection-label">Connexion…</span>
+      </div>
+    </header>
+
+    <section class="dashboard" aria-label="État de la station solaire">
+      <article class="card voltage-card">
+        <div class="card-title-row">
+          <div><p class="eyebrow">MESURE EN TEMPS RÉEL</p><h2>Tension batterie</h2></div>
+          <span class="sun-icon" aria-hidden="true">☀</span>
+        </div>
+        <div class="voltage-reading"><span id="voltage">--.--</span><span class="unit">V</span></div>
+        <div class="progress-track" role="meter" aria-label="Niveau de tension batterie" aria-valuemin="10.5" aria-valuemax="15" aria-valuenow="0" id="voltage-meter">
+          <div class="progress-fill" id="voltage-fill"></div>
+          <span class="threshold threshold-low"></span><span class="threshold threshold-high"></span>
+        </div>
+        <div class="scale"><span>10,5 V · seuil bas</span><span>15,0 V · seuil haut</span></div>
+        <div id="demo-panel" class="demo-panel" hidden>
+          <label for="demo-voltage">Simuler la tension <output id="demo-value">12,5 V</output></label>
+          <input id="demo-voltage" type="range" min="10" max="16" step="0.1" value="12.5">
+          <p>Mode démonstration local — les commandes sont simulées.</p>
+        </div>
+      </article>
+
+      <article class="card status-card">
+        <p class="eyebrow">ÉTAT DU SYSTÈME</p>
+        <h2>Diagnostic</h2>
+        <div id="status-badge" class="status-badge" data-status="NORMAL" aria-live="polite"><span class="status-dot"></span><span id="status-text">En attente des données</span></div>
+        <div class="status-note"><span class="note-icon" aria-hidden="true">i</span><span id="status-detail">Les données de la station apparaîtront ici.</span></div>
+      </article>
+
+      <article class="card load-card">
+        <p class="eyebrow">SORTIE RELAIS</p>
+        <h2>État de la charge</h2>
+        <div class="load-state" id="load-state" data-on="false" aria-live="polite">
+          <span class="load-indicator" aria-hidden="true"></span><span id="load-label">--</span>
+        </div>
+        <div class="controls">
+          <button id="on-button" class="button button-on" type="button">ACTIVER LA CHARGE <span>(ON)</span></button>
+          <button id="off-button" class="button button-off" type="button">COUPER LA CHARGE <span>(OFF)</span></button>
+        </div>
+        <p id="protection-warning" class="warning" role="alert" hidden><span aria-hidden="true">⚠</span> Délestage batterie faible actif sous 11,5 V. L’activation de la charge est verrouillée.</p>
+        <p id="command-feedback" class="command-feedback" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <footer><span>Supervision locale · Station Solaire ESP32</span><span>INSTI-Lokossa <i>•</i> INF301</span></footer>
+  </main>
+</body>
+</html>

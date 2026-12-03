@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light;
+  --ink: #172b24;
+  --muted: #718078;
+  --green: #188457;
+  --green-dark: #106443;
+  --line: #e5ece7;
+  --surface: #fff;
+  --bg: #f2f6f3;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--ink); background: var(--bg); }
+.shell { max-width: 1120px; padding: 34px 28px 22px; margin: 0 auto; }
+.topbar { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+.brand-mark { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; color: #f3c75e; background: #153c2d; border-radius: 15px; font-size: 29px; }
+.heading { min-width: 0; flex: 1; }
+.eyebrow { margin: 0 0 7px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+h1 { margin: 0; font-size: clamp(17px, 2vw, 22px); letter-spacing: -.035em; line-height: 1.25; }
+.institution { font-weight: 550; }
+.connection { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; color: #69776f; background: white; font-size: 12px; font-weight: 700; }
+.connection[data-connected="true"] { color: var(--green-dark); background: #eff9f3; border-color: #d5eddf; }
+.connection-dot,.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #aab5ae; }
+.connection[data-connected="true"] .connection-dot { background: #1b9a62; box-shadow: 0 0 0 3px #d8f1e3; }
+.dashboard { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+.card { padding: 24px; border: 1px solid #e8eee9; border-radius: 18px; background: var(--surface); box-shadow: 0 8px 28px #1a3b2a08; }
+.card h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+.voltage-card { grid-row: span 2; min-height: 345px; }
+.card-title-row { display: flex; justify-content: space-between; align-items: center; }
+.sun-icon { color: #eab94b; font-size: 25px; }
+.voltage-reading { display: flex; align-items: baseline; gap: 9px; margin: 36px 0 24px; font-size: clamp(65px, 9vw, 100px); font-weight: 700; letter-spacing: -.075em; line-height: 1; font-variant-numeric: tabular-nums; }
+.unit { color: #718078; font-size: 25px; font-weight: 600; letter-spacing: -.02em; }
+.progress-track { position: relative; height: 13px; overflow: hidden; background: #edf2ee; border-radius: 99px; }
+.progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#e9ae4d 0%,#70bc6d 48%,#168458 100%); transition: width .35s ease; }
+.threshold { position: absolute; top: 0; width: 2px; height: 100%; background: #fff; opacity: .9; }
+.threshold-low { left: 11.1%; }.threshold-high { left: 88.9%; }
+.scale { display: flex; justify-content: space-between; margin-top: 10px; color: var(--muted); font-size: 10px; }
+.demo-panel { margin-top: 31px; padding: 15px; border: 1px dashed #d7e5db; border-radius: 12px; background: #f7faf8; }
+.demo-panel[hidden] { display: none; }
+.demo-panel label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.demo-panel output { color: var(--green); font-variant-numeric: tabular-nums; }
+.demo-panel input { display: block; width: 100%; margin: 12px 0 5px; accent-color: var(--green); }
+.demo-panel p { margin: 6px 0 0; color: var(--muted); font-size: 10px; }
+.status-card { min-height: 164px; }
+.status-badge { display: inline-flex; align-items: center; gap: 9px; margin-top: 19px; padding: 9px 12px; color: #176b45; background: #eaf7ef; border-radius: 8px; font-size: 12px; font-weight: 800; }
+.status-badge .status-dot { background: currentColor; }
+.status-badge[data-status="EN CHARGE SOLAIRE"] { color: #96600c; background: #fff4db; }
+.status-badge[data-status="BATTERIE FAIBLE (COUPURE)"],.status-badge[data-status="ALERTE SURTENSION"] { color: #b53d35; background: #fff0ee; }
+.status-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 13px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.note-icon { display: grid; flex: 0 0 15px; width: 15px; height: 15px; place-items: center; color: #76857c; border: 1px solid #b8c4bc; border-radius: 50%; font: 700 10px Georgia,serif; }
+.load-card { min-height: 210px; }
+.load-state { display: flex; align-items: center; gap: 10px; margin: 18px 0; font-size: 21px; font-weight: 800; letter-spacing: -.03em; }
+.load-indicator { width: 11px; height: 11px; border-radius: 50%; background: #acb7af; }
+.load-state[data-on="true"] { color: var(--green-dark); }.load-state[data-on="true"] .load-indicator { background: #24a76b; box-shadow: 0 0 0 4px #e1f5e9; }
+.load-state[data-on="false"] { color: #65736b; }
+.controls { display: flex; gap: 9px; }
+.button { flex: 1; min-height: 42px; padding: 10px 11px; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-size: 10px; font-weight: 800; transition: transform .15s, opacity .15s, background .15s; }
+.button span { opacity: .8; white-space: nowrap; }
+.button:hover:not(:disabled) { transform: translateY(-1px); }
+.button:focus-visible { outline: 3px solid #8bd5ad; outline-offset: 2px; }
+.button-on { color: white; background: var(--green); }.button-on:hover:not(:disabled) { background: var(--green-dark); }
+.button-off { color: #536158; background: #edf1ee; }.button-off:hover:not(:disabled) { background: #e2e9e4; }
+.button:disabled { cursor: not-allowed; color: #89938d; background: #e9eeea; opacity: .75; }
+.warning { margin: 12px 0 0; padding: 10px 11px; color: #8e5412; background: #fff7e7; border-radius: 8px; font-size: 11px; line-height: 1.5; }
+.warning[hidden] { display: none; }
+.command-feedback { min-height: 14px; margin: 8px 0 0; color: var(--muted); font-size: 10px; }
+footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; color: #89958d; font-size: 10px; }footer i { padding: 0 4px; font-style: normal; }
+@media (max-width: 700px) {
+  .shell { padding: 22px 16px 18px; }
+  .topbar { align-items: flex-start; flex-wrap: wrap; margin-bottom: 20px; }
+  .brand-mark { flex-basis: 42px; width: 42px; height: 42px; border-radius: 13px; }
+  .heading { padding-top: 2px; }
+  .institution { display: block; margin-top: 2px; }
+  .connection { margin-left: 57px; margin-top: -4px; padding: 7px 10px; }
+  .dashboard { grid-template-columns: 1fr; gap: 13px; }
+  .card { padding: 20px; border-radius: 15px; }
+  .voltage-card { grid-row: auto; min-height: 0; }
+  .voltage-reading { margin: 27px 0 20px; }
+  .status-card,.load-card { min-height: 0; }
+  footer { font-size: 9px; }
+}
+@media (max-width: 390px) { .controls { flex-direction: column; } footer { flex-direction: column; gap: 5px; } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }

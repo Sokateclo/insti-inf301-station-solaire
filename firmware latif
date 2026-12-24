@@ -1,0 +1,212 @@
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// --- Configuration Wi-Fi & Backend ---
+const char* WIFI_SSID     = "VOTRE_WIFI";
+const char* WIFI_PASSWORD = "MOT_DE_PASSE_WIFI";
+const char* SERVER_URL    = "http://IP_OU_DOMAINE_SERVEUR/api/telemetry";
+const char* DEVICE_ID     = "station-solaire-01";
+
+// --- Broches matérielles (Fiche INF301) ---
+const int PIN_VBAT_ADC  = 34;   // Entrée analogique 12 bits (0..4095)
+const int PIN_RELAIS    = 26;   // Commande relais lampe 12 V
+const int PIN_SDA       = 21;   // I2C SDA
+const int PIN_SCL       = 22;   // I2C SCL
+
+// --- Paramètres mesure & sécurité ---
+const float VREF_ADC         = 3.30;
+const float ADC_MAX          = 4095.0;
+const float FACTEUR_DIVISEUR = 5.70; // Diviseur + facteur d'étalonnage demandé
+
+const float SEUIL_BAS_CRITIQUE = 11.50; // V : décharge critique / verrouillage
+const float SEUIL_REARMEMENT   = 12.40; // V : reprise en mode AUTO (hystérésis)
+const float SEUIL_SURTENSION   = 15.00; // V : surtension
+const float SEUIL_SURCHAUFFE   = 45.0;  // °C : surchauffe / verrouillage
+
+const unsigned long PERIODE_MS = 2000;
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// État courant
+bool relaisEtat = false;
+bool verrouillageSecurite = false;
+bool attenteRearmement = false;
+String modeActuel = "AUTO";
+bool consigneManuelRelais = false;
+unsigned long dernierEnvoi = 0;
+
+float lireTensionBatterie() {
+  // Moyenne simple pour réduire le bruit ADC de l'ESP32
+  long somme = 0;
+  const int echantillons = 16;
+  for (int i = 0; i < echantillons; i++) {
+    somme += analogRead(PIN_VBAT_ADC);
+    delayMicroseconds(200);
+  }
+  float adcMoy = (float)somme / echantillons;
+  float vPin = (adcMoy / ADC_MAX) * VREF_ADC;
+  return vPin * FACTEUR_DIVISEUR;
+}
+
+float lireTemperatureC() {
+  // Remplacer par la lecture réelle du capteur (ex. DS18B20)
+  return 31.2;
+}
+
+int estimerPourcentage(float vbat) {
+  int pct = (int)((vbat - 11.50) / (12.80 - 11.50) * 100.0);
+  if (pct < 0) pct = 0;
+  if (pct > 100) pct = 100;
+  return pct;
+}
+
+const char* determinerRegime(float vbat, float tempC) {
+  if (vbat > SEUIL_SURTENSION) return "SURTENSION";
+  if (vbat <= SEUIL_BAS_CRITIQUE) {
+    attenteRearmement = true;
+    return "DELESTAGE_BAS";
+  }
+  if (attenteRearmement) {
+    if (vbat >= SEUIL_REARMEMENT) {
+      attenteRearmement = false;
+    } else {
+      return "ATTENTE_REARMEMENT";
+    }
+  }
+  if (tempC > SEUIL_SURCHAUFFE) return "CHARGE_SOLAIRE"; // ou état thermique selon équipe
+  return "NORMAL";
+}
+
+const char* determinerAlerte(float vbat, float tempC) {
+  if (tempC > SEUIL_SURCHAUFFE) return "SURCHAUFFE";
+  if (vbat <= SEUIL_BAS_CRITIQUE) return "BATTERIE_FAIBLE";
+  if (vbat > SEUIL_SURTENSION) return "SURTENSION";
+  return nullptr;
+}
+
+void appliquerArbitrageRelais(float vbat, float tempC, bool ordreAllumer) {
+  bool conditionCritique = (vbat <= SEUIL_BAS_CRITIQUE) || (tempC > SEUIL_SURCHAUFFE);
+
+  if (ordreAllumer && conditionCritique) {
+    // Priorité sécurité : refus de l'ordre d'allumage
+    relaisEtat = false;
+    verrouillageSecurite = true;
+  } else {
+    verrouillageSecurite = false;
+    relaisEtat = ordreAllumer;
+  }
+
+  digitalWrite(PIN_RELAIS, relaisEtat ? HIGH : LOW);
+}
+
+void mettreAJourLCD(float vbat, float tempC) {
+  lcd.setCursor(0, 0);
+  lcd.print("V:");
+  lcd.print(vbat, 2);
+  lcd.print("V T:");
+  lcd.print(tempC, 1);
+  lcd.print("C ");
+
+  lcd.setCursor(0, 1);
+  lcd.print(modeActuel.substring(0, 3));
+  lcd.print(" R:");
+  lcd.print(relaisEtat ? "ON " : "OFF");
+  lcd.print(verrouillageSecurite ? " LOCK" : " OK  ");
+}
+
+void envoyerTelemetrie(float vbat, float tempC) {
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  HTTPClient http;
+  http.begin(SERVER_URL);
+  http.addHeader("Content-Type", "application/json");
+  http.setTimeout(1500);
+
+  JsonDocument doc;
+  doc["device_id"] = DEVICE_ID;
+  doc["tension_v"] = serialized(String(vbat, 2));
+  doc["temperature_c"] = serialized(String(tempC, 1));
+  doc["relais_etat"] = relaisEtat;
+  doc["mode_actuel"] = modeActuel;
+  doc["regime"] = determinerRegime(vbat, tempC);
+  doc["verrouillage_securite"] = verrouillageSecurite;
+
+  const char* alerte = determinerAlerte(vbat, tempC);
+  if (alerte != nullptr) {
+    doc["alerte"] = alerte;
+  } else {
+    doc["alerte"] = nullptr;
+  }
+
+  String payload;
+  serializeJson(doc, payload);
+
+  int codeHttp = http.POST(payload);
+  if (codeHttp == HTTP_CODE_OK) {
+    String reponse = http.getString();
+    JsonDocument respDoc;
+    if (deserializeJson(respDoc, reponse) == DeserializationError::Ok) {
+      if (respDoc["consigne"].is<JsonObject>()) {
+        const char* nouveauMode = respDoc["consigne"]["mode"] | "AUTO";
+        modeActuel = String(nouveauMode);
+
+        bool ordreRelais = false;
+        if (modeActuel == "MANUEL") {
+          consigneManuelRelais = respDoc["consigne"]["relais_cible"] | false;
+          ordreRelais = consigneManuelRelais;
+        } else {
+          // Mode AUTO : allumage uniquement si tension saine et pas de surchauffe
+          ordreRelais = (!attenteRearmement) && (vbat > SEUIL_BAS_CRITIQUE) && (tempC <= SEUIL_SURCHAUFFE);
+        }
+        appliquerArbitrageRelais(vbat, tempC, ordreRelais);
+      }
+    }
+  } else {
+    Serial.printf("Erreur POST /api/telemetry : %d\n", codeHttp);
+  }
+  http.end();
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_RELAIS, OUTPUT);
+  digitalWrite(PIN_RELAIS, LOW);
+
+  analogReadResolution(12);
+  analogSetPinAttenuation(PIN_VBAT_ADC, ADC_11db);
+
+  Wire.begin(PIN_SDA, PIN_SCL);
+  lcd.init();
+  lcd.backlight();
+
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.print("Connexion Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConnecte, IP: " + WiFi.localIP().toString());
+}
+
+void loop() {
+  unsigned long maintenant = millis();
+  if (maintenant - dernierEnvoi >= PERIODE_MS) {
+    dernierEnvoi = maintenant;
+
+    float vbat = lireTensionBatterie();
+    float tempC = lireTemperatureC();
+
+    if (modeActuel == "AUTO") {
+      bool ordreAuto = (!attenteRearmement) && (vbat > SEUIL_BAS_CRITIQUE) && (tempC <= SEUIL_SURCHAUFFE);
+      appliquerArbitrageRelais(vbat, tempC, ordreAuto);
+    } else {
+      appliquerArbitrageRelais(vbat, tempC, consigneManuelRelais);
+    }
+
+    mettreAJourLCD(vbat, tempC);
+    envoyerTelemetrie(vbat, tempC);
+  }
+}

@@ -1,21 +1,21 @@
 Categorie,Reference,Quantite,Valeur_Caracteristiques,Broches_ESP32,Statut_Approvisionnement,Role
-Production solaire,BAT1 - Batterie,1,12 V 7 Ah AGM/GEL,—,Acquis,Stockage et source nominale de l'installation
+Production solaire,BAT1 - Batterie,1,12 V 7 Ah AGM/GEL (CcLAMP CL-1207),—,Acquis,Stockage et source nominale de l'installation
 Production solaire,PV1 - Panneau solaire,1,20-30 W 12 V,—,Acquis,Production photovoltaïque
 Régulation solaire,REG1 - Régulateur PWM,1,12 V 10 A,—,Acquis,Régulation de charge de la batterie
 Calcul et commande,U1 - ESP32 DevKit V1,1,Microcontrôleur avec Wi-Fi,"GPIO34 mesure; GPIO26 relais; GPIO21 SDA; GPIO22 SCL; VIN 5 V; GND=BAT-",À acquérir,Acquisition de tension affichage supervision et commande
-Alimentation,U2 - Buck LM2596,1,Entrée 12 V sortie 5 V,—,À acquérir,Alimentation 5 V de l'ESP32 et des périphériques
+Alimentation,U2 - Buck MP1584EN,1,Entrée 4.5-28 V sortie réglée à 5.00 V (3 A max),—,Validé,Alimentation 5 V de l'ESP32 et des périphériques
 Commande,K1 - Module relais 1 canal,1,5 V optocouplé; vérifier la logique active,GPIO26,À acquérir,Commande de délestage de la charge de test
 Affichage,DISP1 - LCD 16x2 I2C PCF8574,1,16 caractères x 2 lignes,"GPIO21 SDA; GPIO22 SCL",À acquérir,Affichage local
-Mesure,R1 - Résistance,2,47 kΩ 1 %,—,À acquérir,Branche haute du pont diviseur de mesure
-Mesure,R2 - Résistance,2,10 kΩ 1 %,—,À acquérir,Branche basse du pont diviseur de mesure
-Protection mesure,D1 - Diode Zener,2,3.3 V 1N4728A; cathode sur V_ADC,—,À acquérir,Écrêtage de protection du nœud ADC
-Filtrage mesure,C1 - Condensateur céramique,2,100 nF,—,À acquérir,Filtrage du bruit sur le nœud ADC
-Protection alimentation,F1 - Porte-fusible et fusible rapide,1,500 mA,—,À acquérir,Protection de la branche de mesure
-Protection alimentation,F2 - Porte-fusible et fusible rapide,1,5 A,—,À acquérir,Protection de l'alimentation du Buck
-Charge,LOAD1 - Charge 12 V DC,1,Charge de test compatible avec relais,—,À acquérir,Charge commutée pour démontrer le délestage
+Mesure,R1 - Résistance,2,47 kΩ 1 W 5 % (sélection à l'ohmmètre),—,Validé,Branche haute du pont diviseur de mesure
+Mesure,R2 - Résistance,2,10 kΩ 1/2 W 5 % (sélection à l'ohmmètre),—,Validé,Branche basse du pont diviseur de mesure
+Protection mesure,D1 - Diode Zener,2,3.1 V 1 W; cathode sur V_ADC (conduction > 17.67 V BAT),—,Validé,Écrêtage de protection du nœud ADC
+Filtrage mesure,C1 - Condensateur céramique,2,100 nF 25 V,—,Validé,Filtrage du bruit sur le nœud ADC
+Protection mesure,F1 - Porte-fusible T5x20 et fusible verre,1,2 A 250 V,—,Validé,Protection de la branche de mesure (BAT+ vers 47 kΩ)
+Protection alimentation,F2 - Porte-fusible T5x20 et fusible verre,1,2 A 250 V,—,Validé,Protection de l'alimentation (Buck + Relais)
+Charge,LOAD1 - Ampoule LED 12 V DC,1,5 W à 10 W (0.4 à 0.8 A; < 1.5 A),—,À acquérir,Charge commutée pour démontrer le délestage
 Prototypage,B1 - Breadboard,1,830 points,—,À acquérir,Prototypage basse puissance uniquement
 Câblage signal,W1 - Câbles Dupont,1 jeu,Assortiment adapté aux modules,—,À acquérir,Interconnexions de signaux basse tension
 Câblage puissance,W2 - Fil souple,Selon besoin,Cuivre rouge/noir 1.5 mm²,—,À acquérir,Liaisons de puissance selon courant admissible
-Câblage puissance,W3 - Cosses Faston,Selon besoin,6.35 mm,—,À acquérir,Raccordement démontable aux languettes compatibles
-Câblage,W4 - Borniers à vis,Selon besoin,Pas compatible avec les conducteurs,—,À acquérir,Connexions démontables
+Câblage puissance,W3 - Cosses Faston femelles isolées,2,4.8 mm ou 6.35 mm selon languettes batterie,—,À acquérir,Raccordement démontable sur la batterie
+Câblage,W4 - Borniers à vis KF301 ou dominos,2,Pas 5.08 mm,—,À acquérir,Dérivations et connexions démontables 1.5 mm²
 Coupure,SW1 - Interrupteur ON/OFF,1,Calibre adapté au courant du prototype,—,À acquérir,Coupure manuelle de l'alimentation du prototype

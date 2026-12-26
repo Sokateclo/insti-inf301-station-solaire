@@ -50,3 +50,15 @@
 - `"SURTENSION"` -> **Alerte surtension (> 15,0 V)**
 - `"relais_etat": true` -> **Lampe ALLUMÉE (ON)**
 - `"relais_etat": false` -> **Lampe ÉTEINTE (OFF)**
+
+## 5. Zoning
+
+### En-tête fixe
+- L'en-tête de la station reste fixe en haut de l'écran sur mobile comme sur desktop et conserve le même alignement sur les cinq états.
+- À gauche : badge énergie carré arrondi (36 × 36 px, rayon 10 px, fond ambre `#FEF3C7` ou bleu `#E0F2FE`) avec icône vectorielle soleil/énergie, puis le titre **« Station Solaire Intelligente »** et le sous-titre **« INSTI Lokossa • Projet INF301 »**.
+- À droite : pastille de connexion ESP32, verte en ligne ou grise hors ligne.
+
+### Ordre des contenus
+- États sans alerte : en-tête fixe, puis cartes de mesures, commande manuelle et historique.
+- Délestage verrouillé et hors ligne : en-tête fixe en première position, bandeau d'alerte en deuxième position juste dessous, puis mesures et commande. Le bandeau ne remplace jamais l'en-tête.
+- Desktop : en-tête au-dessus d'une grille deux colonnes (mesures/commande à gauche, historique et export CSV à droite).

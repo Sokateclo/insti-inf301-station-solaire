@@ -41,7 +41,7 @@ Sans conduction Zener, le rapport nominal est `R2/(R1+R2) = 10/57 ≈ 0,17544`. 
 | 12,4 V | 2,175 V | ≈ 2,18 V | Seuil de reprise logiciel; ce seuil ne déclenche pas la Zener |
 | 14,8 V | 2,596 V | ≈ 2,60 V | Fin de charge indiquée pour le scénario de simulation |
 | 18,81 V | 3,300 V | ≈ 3,3 V, entrée au coude Zener | Limite théorique où le diviseur seul atteindrait 3,3 V; tolérances à considérer |
-| 22,0 V | 3,860 V | ≈ 3,3–3,6 V selon le modèle et son courant de coude | La Zener écrête; un modèle simplifié peut afficher environ 3,3 V |
+| 22,0 V | 3,860 V | ≈ 3,3-3,6 V selon le modèle et son courant de coude | La Zener écrête; un modèle simplifié peut afficher environ 3,3 V |
 
 Les valeurs 11,5 V et 12,4 V sont des seuils de décision du firmware, pas des seuils de conduction de composants. À 22 V, le courant disponible dans la branche série est seulement de l'ordre de `(22 - 3,3)/57 kΩ ≈ 0,33 mA`; il peut être insuffisant pour maintenir la Zener exactement à sa tension nominale. Il est donc possible que le modèle réel 1N4728A écrête au-dessus de 3,3 V. Observer la courbe et le courant D1, et ne pas interpréter un modèle idéal comme une garantie de protection matérielle. Le calcul 18,81 V correspond au diviseur nominal; il ne rend pas l'ADC sûr en présence de tolérances, transitoires ou défauts.
 
@@ -50,7 +50,7 @@ Les valeurs 11,5 V et 12,4 V sont des seuils de décision du firmware, pas des s
 La constante de temps est déterminée par C1 et la résistance de Thévenin vue depuis `V_ADC`: `R_TH = R1 || R2 ≈ 8,25 kΩ`, donc `τ ≈ 0,825 ms` et la fréquence de coupure du premier ordre vaut environ `193 Hz`. Une ondulation de 1 kHz doit donc être atténuée au nœud ADC.
 
 1. Pour l'analyse transitoire, remplacer temporairement la source DC par une source sinusoïdale ou ajouter une petite source AC en série avec la source DC. Régler l'offset pour que la batterie reste autour de 12 V et l'ondulation à **1 kHz / 0,5 V crête-à-crête** (soit 0,25 V crête). Si EasyEDA propose une source PWL, saisir une sinusoïde équivalente ou utiliser sa source `SINE`.
-2. Exemple de paramètres SPICE à adapter à la syntaxe de la bibliothèque : `SINE(12 0.25 1k)`. Conserver la borne négative à `GND` et l'ensemble R_SER–R1–R2/D1/C1.
+2. Exemple de paramètres SPICE à adapter à la syntaxe de la bibliothèque : `SINE(12 0.25 1k)`. Conserver la borne négative à `GND` et l'ensemble R_SER-R1-R2/D1/C1.
 3. Choisir l'analyse **Transient** sur plusieurs périodes, par exemple de 0 à 10 ms, avec un pas maximal de 10 µs (au moins 100 points par période de 1 ms).
 4. Tracer `V(V_BAT)` et `V(V_ADC)`. Comparer la valeur crête-à-crête au nœud ADC avec C1 présent puis désactivé/retiré (faire deux exécutions identiques).
 5. Dans le cas linéaire autour de 12 V, l'ondulation d'entrée de 0,5 Vpp devient environ 87,7 mVpp après le diviseur, puis environ **16 mVpp** après le filtre RC idéal à 1 kHz. La Zener ne devrait pas conduire autour de 12 V. Les résultats transitoires SPICE peuvent différer selon les modèles, le pas et le type de source.

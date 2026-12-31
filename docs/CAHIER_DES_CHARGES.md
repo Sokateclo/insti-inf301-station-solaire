@@ -2,7 +2,7 @@
 
 ## Station de contrôle et de supervision à distance d'une installation solaire photovoltaïque
 
-**Thème 10 — UE INF301 : Informatique Industrielle**  
+**Thème 10 - UE INF301 : Informatique Industrielle**
 **Année académique : 2026-2027**
 
 ---
@@ -11,15 +11,9 @@
 
 ### 1.1 Cadre académique
 
-- **Établissement :** Institut National Supérieur de Technologie Industrielle (INSTI-Lokossa)
-- **Université :** Université Nationale des Sciences, Technologies, Ingénierie et Mathématiques (UNSTIM)
-- **Filière :** Génie Électrique et Informatique (GEI2IT), 2e année, Semestre 3
-- **Unité d'enseignement :** INF301 — Informatique Industrielle
-- **Enseignant :** Ing. Quentin S. CHOUKPIN
-- **Année académique :** 2026-2027
-- **Thème :** 10
-- **Équipe :** 5 étudiants (noms à compléter par l'équipe)
-- **Dépôt GitHub :** [Sokateclo/insti-inf301-station-solaire](https://github.com/Sokateclo/insti-inf301-station-solaire.git)
+Ce projet est mené à l'Institut National Supérieur de Technologie Industrielle (INSTI-Lokossa), au sein de l'Université Nationale des Sciences, Technologies, Ingénierie et Mathématiques (UNSTIM). Il s'inscrit dans la filière Génie Électrique et Informatique (GEI2IT), 2e année, Semestre 3, pour l'unité d'enseignement INF301 (Informatique Industrielle) dispensée par Ing. Quentin S. CHOUKPIN durant l'année académique 2026-2027.
+
+Il correspond au thème 10 et mobilise une équipe de 5 étudiants (noms à compléter par l'équipe). L'ensemble des sources et livrables est suivi sur le dépôt GitHub [Sokateclo/insti-inf301-station-solaire](https://github.com/Sokateclo/insti-inf301-station-solaire.git).
 
 ### 1.2 Présentation et problématique
 
@@ -101,7 +95,7 @@ Un convertisseur Buck **LM2596**, alimenté depuis la batterie via un fusible **
 | Équipement | Caractéristiques prévues |
 |---|---|
 | Batterie solaire | 12 V / 7 Ah, technologie AGM ou GEL |
-| Panneau photovoltaïque | 20–30 W / 12 V |
+| Panneau photovoltaïque | 20-30 W / 12 V |
 | Régulateur solaire PWM | 12 V / 10 A minimum |
 
 ### 4.2 Matériel électronique et câblage complémentaire
@@ -145,19 +139,19 @@ La mise en commun se fait par interfaces convenues : format des données JSON, p
 
 ## Section 6 : Plan de Simulation et Protocole de Validation
 
-### Étape 1 — Simulation analogique SPICE
+### Étape 1 - Simulation analogique SPICE
 
 Réaliser sous EasyEDA ou Proteus le pont diviseur et son étage de protection. Effectuer un balayage DC de **0 à 22 V** en entrée pour valider la linéarité du rapport de division et observer l'écrêtage visé par la Zener à environ **3,3 V**. Vérifier les courants et la puissance dissipée dans les composants. Le modèle simulé ne remplace pas la vérification des tolérances et des caractéristiques réelles.
 
-### Étape 2 — Simulation complète sous Wokwi
+### Étape 2 - Simulation complète sous Wokwi
 
 Assembler une simulation avec **ESP32, potentiomètre raccordé à GPIO 34, LCD I2C, relais et Wi-Fi**. Faire varier le potentiomètre pour couvrir les valeurs équivalentes à la plage batterie, observer l'affichage et vérifier les transitions aux seuils de 11,5 V et 12,4 V ainsi que l'alerte au-dessus de 15,0 V. Valider les routes HTTP/API et le comportement de l'interface dans les conditions prévues par le simulateur.
 
-### Étape 3 — Essais sur table et étalonnage
+### Étape 3 - Essais sur table et étalonnage
 
 Alimenter la chaîne de mesure avec une alimentation stabilisée, en commençant avec une tension basse et une limitation de courant appropriée. Comparer les mesures de la station à celles d'un multimètre de référence sur plusieurs points entre 10,0 et 15,0 V. Déterminer et consigner `CALIB_FACTOR`, vérifier la cible de précision ± 0,1 V après calibrage, puis tester le relais et l'hystérésis sans exposer la batterie à des conditions risquées.
 
-### Étape 4 — Essais réels en conditions d'ensoleillement variable
+### Étape 4 - Essais réels en conditions d'ensoleillement variable
 
 Après revue du câblage et contrôle des polarités, connecter le montage à l'installation photovoltaïque réelle. Observer les variations de tension en charge et lors de l'évolution de l'ensoleillement, la stabilité de la connectivité, l'affichage et les alertes. Consigner les mesures, les conditions d'essai et toute anomalie. Les essais doivent être supervisés et réalisés avec des protections adaptées.
 

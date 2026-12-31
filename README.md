@@ -1,8 +1,8 @@
-# Station solaire — contrôle et supervision à distance
+# Station solaire - contrôle et supervision à distance
 
 Projet académique de conception d'une station embarquée pour le contrôle d'une installation photovoltaïque autonome : mesure de la tension d'une batterie 12 V, affichage local, supervision web et délestage d'une charge de test en cas de tension basse.
 
-Le projet est réalisé dans le cadre de l'**UE INF301 — Informatique Industrielle**, à l'**INSTI-Lokossa / UNSTIM**, filière **Génie Électrique et Informatique (GEI2IT), Semestre 3**, année académique **2026-2027**. Enseignant : **Ing. Quentin S. CHOUKPIN**. Thème 10, équipe de cinq étudiants.
+Le projet est réalisé dans le cadre de l'**UE INF301 - Informatique Industrielle**, à l'**INSTI-Lokossa / UNSTIM**, filière **Génie Électrique et Informatique (GEI2IT), Semestre 3**, année académique **2026-2027**. Enseignant : **Ing. Quentin S. CHOUKPIN**. Thème 10, équipe de cinq étudiants.
 
 Le cahier des charges complet est disponible dans [docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md).
 
@@ -15,16 +15,16 @@ L'ESP32 acquiert la tension batterie via un pont diviseur protégé, actualise u
 ```text
 .
 ├── docs/
-│   └── CAHIER_DES_CHARGES.md
+│ └── CAHIER_DES_CHARGES.md
 ├── hardware/
-│   └── .gitkeep
+│ └── .gitkeep
 ├── simulation_wokwi/
-│   └── .gitkeep
+│ └── .gitkeep
 ├── firmware/
-│   └── station_solaire/
-│       └── .gitkeep
+│ └── station_solaire/
+│ └── .gitkeep
 ├── web_ui/
-│   └── .gitkeep
+│ └── .gitkeep
 └── README.md
 ```
 
@@ -45,14 +45,14 @@ Les fichiers applicatifs seront ajoutés dans les dossiers correspondants au fil
 
 ## Démarrage rapide des simulations
 
-### EasyEDA / Proteus — étage analogique
+### EasyEDA / Proteus - étage analogique
 
 1. Reconstituer le pont diviseur (47 kΩ / 10 kΩ), la Zener 3,3 V et le condensateur 100 nF.
 2. Effectuer un balayage DC de 0 à 22 V côté batterie.
 3. Vérifier la linéarité de la mesure et l'écrêtage autour de 3,3 V au nœud ADC.
 4. Examiner les courants et puissances des composants, puis confronter les résultats aux caractéristiques réelles.
 
-### Wokwi — système embarqué
+### Wokwi - système embarqué
 
 1. Créer un projet de simulation ESP32 et ajouter un potentiomètre sur GPIO 34, un LCD I2C, un relais et le Wi-Fi.
 2. Utiliser le potentiomètre pour simuler les variations de tension batterie.
@@ -61,7 +61,7 @@ Les fichiers applicatifs seront ajoutés dans les dossiers correspondants au fil
 
 Les modèles de simulation et fichiers de montage seront placés dans `simulation_wokwi/` et `hardware/` lorsqu'ils seront produits.
 
-## Collaboration Git — équipe de 5
+## Collaboration Git - équipe de 5
 
 ### Branches
 

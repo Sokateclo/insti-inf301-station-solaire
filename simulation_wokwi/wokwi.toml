@@ -1,7 +1,7 @@
 [wokwi]
 version = 1
-firmware = "../firmware/station_solaire/build/station_solaire.ino.bin"
-elf = "../firmware/station_solaire/build/station_solaire.ino.elf"
+firmware = "../esp32/build/station_solaire.ino.bin"
+elf = "../esp32/build/station_solaire.ino.elf"
 
 [[net.forward]]
 from = "localhost:8180"

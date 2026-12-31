@@ -1,24 +1,37 @@
 {
- "version": 1,
- "author": "INSTI-Lokossa INF301",
- "editor": "wokwi",
- "parts": [
- { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
- { "type": "wokwi-potentiometer", "id": "pot", "top": 20, "left": 300, "attrs": { "value": "0" } },
- { "type": "wokwi-lcd1602", "id": "lcd", "top": 180, "left": 300, "attrs": { "pins": "i2c", "address": "0x27" } },
- { "type": "wokwi-relay-module", "id": "relay", "top": 200, "left": 20, "attrs": {} },
- { "type": "wokwi-led", "id": "led", "top": 330, "left": 160, "attrs": { "color": "red" } },
- { "type": "wokwi-resistor", "id": "r1", "top": 350, "left": 250, "attrs": { "value": "220" } }
- ],
- "connections": [
- [ "esp:3V3", "pot:VCC", "red", [] ], [ "esp:GND.1", "pot:GND", "black", [] ],
- [ "esp:34", "pot:SIG", "green", [] ],
- [ "esp:5V", "lcd:VCC", "red", [] ], [ "esp:GND.2", "lcd:GND", "black", [] ],
- [ "esp:21", "lcd:SDA", "blue", [] ], [ "esp:22", "lcd:SCL", "yellow", [] ],
- [ "esp:5V", "relay:VCC", "red", [] ], [ "esp:GND.2", "relay:GND", "black", [] ],
- [ "esp:26", "relay:IN", "orange", [] ],
- [ "esp:5V", "relay:COM", "red", [] ], [ "relay:NO", "led:A", "green", [] ],
- [ "led:C", "r1:1", "green", [] ], [ "r1:2", "esp:GND.2", "black", [] ]
- ],
- "dependencies": {}
+  "version": 1,
+  "author": "INSTI-Lokossa INF301",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot", "top": 20, "left": 300, "attrs": { "value": "0" } },
+    { "type": "wokwi-ds18b20", "id": "temp", "top": -110, "left": 210, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "r_pullup", "top": -30, "left": 240, "attrs": { "value": "4700" } },
+    { "type": "wokwi-lcd1602", "id": "lcd", "top": 180, "left": 300, "attrs": { "pins": "i2c", "address": "0x27" } },
+    { "type": "wokwi-relay-module", "id": "relay", "top": 200, "left": 20, "attrs": {} },
+    { "type": "wokwi-led", "id": "led", "top": 330, "left": 160, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 350, "left": 250, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:3V3", "pot:VCC", "red", [] ],
+    [ "esp:GND.1", "pot:GND", "black", [] ],
+    [ "esp:34", "pot:SIG", "green", [] ],
+    [ "esp:3V3", "temp:VCC", "red", [] ],
+    [ "esp:GND.1", "temp:GND", "black", [] ],
+    [ "esp:4", "temp:DQ", "purple", [] ],
+    [ "esp:3V3", "r_pullup:1", "red", [] ],
+    [ "r_pullup:2", "temp:DQ", "purple", [] ],
+    [ "esp:5V", "lcd:VCC", "red", [] ],
+    [ "esp:GND.2", "lcd:GND", "black", [] ],
+    [ "esp:21", "lcd:SDA", "blue", [] ],
+    [ "esp:22", "lcd:SCL", "yellow", [] ],
+    [ "esp:5V", "relay:VCC", "red", [] ],
+    [ "esp:GND.2", "relay:GND", "black", [] ],
+    [ "esp:26", "relay:IN", "orange", [] ],
+    [ "esp:5V", "relay:COM", "red", [] ],
+    [ "relay:NO", "led:A", "green", [] ],
+    [ "led:C", "r1:1", "green", [] ],
+    [ "r1:2", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
 }

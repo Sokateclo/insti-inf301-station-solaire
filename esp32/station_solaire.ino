@@ -1,4 +1,5 @@
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
@@ -9,13 +10,13 @@
 #if MODE_SIMULATION
   const char* WIFI_SSID  = "Wokwi-GUEST";
   const char* WIFI_PASS  = "";
-  // VS Code Wokwi : "http://host.wokwi.internal:8000/api/mesures"
-  // Wokwi Web     : remplace par ton URL localhost.run + "/api/mesures"
-  const char* SERVER_URL = "http://host.wokwi.internal:8000/api/mesures";
+  // Remplacer par l'URL exacte du service Render apres creation :
+  const char* SERVER_URL = "https://insti-inf301-station-solaire.onrender.com/api/mesures";
 #else
   const char* WIFI_SSID  = "Nom_WiFi_Terrain";
   const char* WIFI_PASS  = "MotDePasseWiFi";
-  const char* SERVER_URL = "http://192.168.1.50:8000/api/mesures";
+  // Remplacer par l'URL exacte du service Render apres creation :
+  const char* SERVER_URL = "https://insti-inf301-station-solaire.onrender.com/api/mesures";
 #endif
 
 // Pont diviseur : R1 = 40 kOhm (4x10k serie), R2 = 10 kOhm -> facteur exact = 5.0
@@ -94,7 +95,15 @@ void loop() {
 
     if (WiFi.status() == WL_CONNECTED) {
       HTTPClient http;
-      http.begin(SERVER_URL);
+      String url = String(SERVER_URL);
+      WiFiClientSecure secureClient;
+      if (url.startsWith("https://")) {
+        // Pour la production finale, remplacer setInsecure() par setCACert(...)
+        secureClient.setInsecure();
+        http.begin(secureClient, url);
+      } else {
+        http.begin(url);
+      }
       http.addHeader("Content-Type", "application/json");
 
       char payload[160];
@@ -107,7 +116,8 @@ void loop() {
       int code = http.POST(payload);
       if (code == 200) {
         String reponse = http.getString();
-        bool ordreWeb = (reponse.indexOf("\"commande_relais\":true") != -1);
+        bool ordreWeb = (reponse.indexOf("\"commande_relais\":true") != -1) ||
+                        (reponse.indexOf("\"commande_relais\": true") != -1);
 
         if (!delestageVerrouille && tension > SEUIL_COUPURE_V) {
           relaisActif = ordreWeb;

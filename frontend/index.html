@@ -1,8 +1,107 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Station Solaire Intelligente</title><link rel="stylesheet" href="./bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="./bootstrap/bootstrap-icons-1.11.0/bootstrap-icons.min.css"><link rel="stylesheet" href="css/style.css"></head><body>
-<header class="station-header"><div class="brand"><span class="logo"><i class="bi bi-sun-fill"></i></span><div><h1>Station Solaire Intelligente</h1><p>INSTI Lokossa • Projet INF301</p></div></div><span class="status-badge online" id="connectionStatus"><span class="status-dot"></span>ESP32 En ligne</span></header>
-<main class="dashboard-container"><section class="alert-stack" id="alertStack" aria-live="polite"></section><div class="dashboard-grid"><section class="measure-column"><div class="measure-grid">
-<article class="dashboard-card voltage-card"><div class="card-heading"><span class="card-label">TENSION BATTERIE</span><span class="status-badge normal" id="batteryStatus">NORMAL</span></div><div class="metric-row"><span class="metric-value" id="voltage">12,64</span><span class="metric-unit" id="voltageUnit">V</span></div><div class="progress"><div class="progress-bar" id="batteryProgress"></div></div><div class="card-footer"><span id="voltageMessage">Tension nominale (OK)</span><strong id="batteryPercent">78 %</strong></div></article>
-<article class="dashboard-card temperature-card"><span class="card-label">TEMPÉRATURE</span><div class="metric-row"><span class="metric-value temperature-value" id="temperature">31,2</span><span class="metric-unit">°C</span><span class="status-badge normal" id="temperatureStatus">NORMAL</span></div><p class="thermal-message" id="thermalMessage">État thermique : Normal</p></article></div>
-<article class="dashboard-card command-card"><div class="card-heading"><h2>Commande de charge</h2><span class="status-badge normal" id="lampStatus">Lampe ALLUMÉE (ON)</span></div><p class="command-caption">Pilotage manuel · protection ESP32 prioritaire</p><button class="command-button turn-off" id="lampButton" type="button">Éteindre la lampe (OFF)</button><p class="command-message" id="commandMessage" role="status"></p></article><p class="safety-note">Aucun rallumage automatique · seuil sécurité : 11,50 V</p></section>
-<section class="dashboard-card history-card"><div class="card-heading"><h2>Historique des mesures</h2><span class="status-badge neutral">Aujourd’hui</span></div><div class="chart-legend"><span class="voltage-key">━</span> Tension (V) <span class="temperature-key">━</span> Température (°C)</div><div class="chart-container"><canvas id="historyChart" aria-label="Courbe double axe tension et température" role="img"></canvas></div><a class="csv-button" href="http://localhost:8000/api/export.csv">↓ Télécharger .CSV</a></section></div></main>
-<script src="./js/chart.umd.min.js"></script><script src="js/script.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Station Solaire Intelligente</title>
+  <link rel="stylesheet" href="./bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="./bootstrap/bootstrap-icons-1.11.0/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="station-header">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i class="bi bi-sun-fill"></i></span>
+      <div>
+        <h1>Station Solaire Intelligente</h1>
+        <p>INSTI Lokossa - Projet INF301</p>
+      </div>
+    </div>
+    <span class="status-badge offline" id="connectionStatus">
+      <span class="status-dot"></span>
+      <span id="connectionLabel">Hors ligne</span>
+    </span>
+  </header>
+
+  <main class="dashboard-container">
+    <section class="alert-stack" id="alertStack" aria-live="polite"></section>
+
+    <div class="dashboard-grid">
+      <section class="measure-column">
+        <div class="measure-grid">
+          <article class="dashboard-card voltage-card">
+            <div class="card-heading">
+              <span class="card-label">TENSION BATTERIE</span>
+              <span class="status-badge offline" id="batteryStatus">HORS LIGNE</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-value" id="voltage">--</span>
+              <span class="metric-unit" id="voltageUnit">V</span>
+            </div>
+            <div class="progress">
+              <div class="progress-bar" id="batteryProgress"></div>
+            </div>
+            <div class="card-footer" id="voltageFooter">
+              <span id="voltageMessage">Mesure indisponible.</span>
+              <strong id="batteryPercent">--</strong>
+            </div>
+          </article>
+
+          <article class="dashboard-card temperature-card">
+            <div class="card-heading">
+              <span class="card-label">TEMPÉRATURE</span>
+              <span class="status-badge offline" id="temperatureStatus">INDISPONIBLE</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-value temperature-value" id="temperature">--</span>
+              <span class="metric-unit">°C</span>
+            </div>
+            <p class="thermal-message" id="thermalMessage">Température indisponible.</p>
+          </article>
+        </div>
+
+        <article class="dashboard-card command-card">
+          <div class="card-heading">
+            <h2>Commande de la lampe</h2>
+            <span class="status-badge neutral" id="lampStatus">Lampe éteinte</span>
+          </div>
+          <p class="command-caption">Commande manuelle. La protection de l'ESP32 reste prioritaire.</p>
+          <button class="command-button turn-on" id="lampButton" type="button" disabled>
+            <i class="bi bi-power" id="lampButtonIcon" aria-hidden="true"></i>
+            <span id="lampButtonText">Commande indisponible (ESP32 déconnecté).</span>
+          </button>
+          <p class="command-message" id="commandMessage" role="status"></p>
+        </article>
+
+        <div class="safety-strip normal-strip" id="safetyNote">
+          La protection de l'ESP32 reste prioritaire. Les commandes restent manuelles.
+        </div>
+        <p class="safety-caption" id="safetyCaption">
+          Après une coupure, rallumez la lampe manuellement. Seuil de coupure : 11,50 V.
+        </p>
+      </section>
+
+      <section class="dashboard-card history-card">
+        <div class="card-heading">
+          <h2>Historique des mesures</h2>
+          <span class="status-badge neutral">Aujourd'hui</span>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-line voltage-line" aria-hidden="true"></span>Tension (V)</span>
+          <span class="legend-item"><span class="legend-line temperature-line" aria-hidden="true"></span>Température (°C)</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="historyChart" aria-label="Courbe double axe tension et température" role="img"></canvas>
+        </div>
+        <a class="csv-button" id="csvButton" href="/api/export.csv">
+          <i class="bi bi-download" aria-hidden="true"></i>
+          <span>Télécharger le CSV</span>
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <script src="./js/chart.umd.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

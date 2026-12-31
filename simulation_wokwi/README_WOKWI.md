@@ -2,32 +2,26 @@
 
 ## Firmware unique
 
-Le projet utilise un seul firmware unifié dans `esp32/station_solaire.ino`, compatible à la fois avec Wokwi (`#define MODE_SIMULATION 1`) et avec la carte réelle (`#define MODE_SIMULATION 0`).
+Le projet utilise un seul client IoT léger dans `firmware/station_solaire/` (`config.h` et `station_solaire.ino`). Le basculement entre la simulation Wokwi et la carte réelle se fait avec une seule ligne dans `config.h` :
 
-Sur le site **wokwi.com**, créez impérativement un projet **Arduino ESP32** (`sketch.ino`), et non un projet ESP-IDF (`main.c`). Copiez le contenu de `esp32/station_solaire.ino` dans `sketch.ino`, le contenu de `simulation_wokwi/diagram.json` dans `diagram.json`, et le contenu de `simulation_wokwi/libraries.txt` dans `libraries.txt`.
+- Laisser `#define MODE_SIMULATION_WOKWI` décommenté pour Wokwi.
+- Commenter `#define MODE_SIMULATION_WOKWI` avant le téléversement sur l'ESP32 réel.
+
+Sur le site **wokwi.com**, créez un projet **Arduino ESP32** (`sketch.ino`), et non un projet ESP-IDF (`main.c`). Ajoutez `config.h`, `station_solaire.ino` (dans `sketch.ino`), `simulation_wokwi/diagram.json` et `simulation_wokwi/libraries.txt`.
 
 ## Bibliothèques requises (`libraries.txt`)
 
-- `OneWire`
-- `DallasTemperature`
-- `LiquidCrystal I2C`
+- `LiquidCrystal I2C` (ainsi que `OneWire` et `DallasTemperature` si le capteur DS18B20 est câblé)
 
-## Matériel simulé (`diagram.json`)
+## Cadence et synchronisation
 
-- **ESP32 DevKitC V4** : contrôleur principal.
-- **Potentiomètre sur `GPIO 34`** : simule la sortie du pont diviseur (0 à 3,3 V). Avec `FACTEUR_DIVISEUR = 5.0`, la course complète correspond à 0 à 16,5 V batterie.
-- **Capteur DS18B20 sur `GPIO 4`** : mesure la température avec sa résistance de pull-up de `4,7 kΩ` reliée à `3V3`.
-- **Écran LCD 16x2 I2C (`0x27`)** : branché sur `GPIO 21` (`SDA`) et `GPIO 22` (`SCL`), affiche la tension, la température, l'état du relais (`ON`/`OFF`) et le mode (`NORMAL`, `CHARGE`, `LOCK`).
-- **Relais sur `GPIO 26`** : pilote la LED de charge via une résistance série de `220 Ω`.
+- Sécurité batterie autonome toutes les `50 ms` (coupure et verrouillage à `<= 11,50 V`, reprise manuelle autorisée à `>= 12,40 V`).
+- Envoi HTTP `POST /api/mesures` vers `backend/app.py` toutes les `1000 ms` (`1 s`) avec `http.setReuse(false)` et `http.setTimeout(1500)`.
+- Rafraîchissement de l'écran LCD 16x2 I2C (`0x27`, `GPIO 21` SDA / `GPIO 22` SCL) toutes les `500 ms`.
+- Rafraîchissement de l'interface web (`GET /api/etat`) toutes les `1000 ms` (`1 s`).
 
-## Lancer la simulation
+## Lancer en local
 
-Sur **wokwi.com**, collez `sketch.ino`, `diagram.json` et `libraries.txt`, renseignez l'URL HTTPS de votre service Render dans `SERVER_URL` (par défaut `https://insti-inf301-station-solaire.onrender.com/api/mesures`), puis démarrez la simulation. Le moniteur série fonctionne à `115200` bauds.
-
-Avec l'**extension VS Code Wokwi**, compilez `esp32/station_solaire.ino` vers `esp32/build/` (`station_solaire.ino.bin` et `station_solaire.ino.elf`), puis lancez *Wokwi: Start Simulator* depuis `simulation_wokwi/diagram.json`.
-
-## Seuils de protection
-
-- `11,50 V` : coupure immédiate du relais et verrouillage (`LOCK`).
-- `12,40 V` : levée du verrouillage (la lampe reste éteinte jusqu'à un ordre manuel depuis l'interface web).
-- `13,20 V` : affichage du régime `CHARGE` (charge solaire).
+1. Démarrer le serveur Flask : `python3 backend/app.py` (écoute sur `http://0.0.0.0:8000`).
+2. Sur l'ESP32 ou Wokwi, ouvrir le moniteur série à `115200` bauds et vérifier l'affichage `Serveur: OK`.
+3. Ouvrir `http://localhost:8000` dans le navigateur pour suivre la tension et piloter le relais en temps réel.
